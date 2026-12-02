@@ -32,6 +32,15 @@ private:
     unsigned long simulate_energy_track_time = 0;
     float simulate_energy = 0;
 
+    // Simulated car battery, so the battery level (SoC) moves during a charge.
+    // Each charge starts at SIMULATE_SOC_START and rises with the energy
+    // delivered; the pack is small so the change is visible within minutes.
+    const float SIMULATE_SOC_START = 30.f;
+    const float SIMULATE_BATTERY_WH = 20000.f;
+    bool simulate_wasCharging = false;
+    float simulate_soc_start_energy = 0;
+    float simulate_soc = SIMULATE_SOC_START;
+
     std::string status;
 public:
     Evse(unsigned int connectorId);

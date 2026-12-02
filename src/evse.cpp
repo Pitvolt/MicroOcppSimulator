@@ -95,7 +95,7 @@ void Evse::setup() {
         connectorId);
     
     addMeterValueInput([this] () {
-            return (int32_t) (simulate_power > 1.f ? 44.f : 0.f);
+            return (int32_t) simulate_soc;
         }, 
         "SoC",
         nullptr,
@@ -130,7 +130,14 @@ void Evse::loop() {
 
     simulate_isCharging &= limit_power >= 720.f; //minimum charging current is 6A (720W for 120V grids) according to J1772
 
+    if (simulate_isCharging && !simulate_wasCharging) {
+        simulate_soc_start_energy = simulate_energy; // a new charge: the car arrives at the start level
+    }
+    simulate_wasCharging = simulate_isCharging;
+
     if (simulate_isCharging) {
+        simulate_soc = std::min(100.f, SIMULATE_SOC_START + (simulate_energy - simulate_soc_start_energy) * 100.f / SIMULATE_BATTERY_WH);
+
         if (simulate_power >= 1.f) {
             simulate_energy += (float) (mocpp_tick_ms() - simulate_energy_track_time) * simulate_power * (0.001f / 3600.f);
         }

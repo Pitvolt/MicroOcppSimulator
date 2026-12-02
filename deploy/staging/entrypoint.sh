@@ -27,5 +27,18 @@ cat > /MicroOcppSimulator/mo_store/ws-conn.jsn <<EOF
 {"type":"int","key":"Cst_StaleTimeout","value":300}]}
 EOF
 
+# A new container has no saved charger settings, and the backend sends its
+# own only to a charger it is onboarding. Start with the readings the backend
+# asks real chargers for: energy, power and battery level, every 15 seconds.
+# Left alone when the file exists, so settings the backend did send survive.
+OCPP_CONFIG=/MicroOcppSimulator/mo_store/ocpp-config.jsn
+if [ ! -f "$OCPP_CONFIG" ]; then
+cat > "$OCPP_CONFIG" <<EOF
+{"head":{"content-type":"ocpp_config_file","version":"2.0"},"configurations":[
+{"type":"string","key":"MeterValuesSampledData","value":"Energy.Active.Import.Register,Power.Active.Import,SoC"},
+{"type":"int","key":"MeterValueSampleInterval","value":15}]}
+EOF
+fi
+
 echo "sim: STATION_ID=${STATION_ID} WSS_URL=${WSS_URL} (AUTH_KEY=${AUTH_KEY:+<set>})"
 exec /MicroOcppSimulator/build/mo_simulator
