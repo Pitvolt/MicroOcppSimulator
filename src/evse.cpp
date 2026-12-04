@@ -2,6 +2,7 @@
 // Copyright Matthias Akstaller 2022 - 2024
 // GPL-3.0 License
 
+#include <cstdlib>
 #include "evse.h"
 #include <MicroOcpp.h>
 #include <MicroOcpp/Core/Context.h>
@@ -143,7 +144,7 @@ void Evse::loop() {
         }
 
         simulate_power = SIMULATE_POWER_CONST;
-        simulate_power = std::min(simulate_power, limit_power);
+        simulate_power = std::min(simulate_power, limit_power) * chargeSpeedMultiplier;
         simulate_power += (((mocpp_tick_ms() / 5000) * 3483947) % 20000) * 0.001f - 10.f;
         simulate_energy_track_time = mocpp_tick_ms();
     } else {
@@ -254,6 +255,15 @@ int Evse::getTransactionId() {
 
 bool Evse::chargingPermitted() {
     return ocppPermitsCharge(connectorId);
+}
+
+float Evse::readChargeSpeedMultiplier() {
+    const char *raw = std::getenv("CHARGE_SPEED_MULTIPLIER");
+    if (!raw) {
+        return DEFAULT_CHARGE_SPEED_MULTIPLIER;
+    }
+    float parsed = std::strtof(raw, nullptr);
+    return parsed > 0.f ? parsed : DEFAULT_CHARGE_SPEED_MULTIPLIER;
 }
 
 int Evse::getPower() {

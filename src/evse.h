@@ -26,6 +26,12 @@ private:
     std::string trackEvseReadyKey;
 
     const float SIMULATE_POWER_CONST = 11000.f;
+    // Staging speed-up: reported power (and so energy, which integrates it, and
+    // the SoC rise) runs this many times faster than the real 11 kW. Override
+    // with env CHARGE_SPEED_MULTIPLIER; the meter-value sample interval is untouched.
+    static constexpr float DEFAULT_CHARGE_SPEED_MULTIPLIER = 5.f;
+    const float chargeSpeedMultiplier = Evse::readChargeSpeedMultiplier();
+    static float readChargeSpeedMultiplier();
     float simulate_power = 0;
     float limit_power = 11000.f;
     const float SIMULATE_ENERGY_DELTA_MS = SIMULATE_POWER_CONST / (3600.f * 1000.f);
